@@ -1,0 +1,17 @@
+---
+import Layout from '../components/Layout.astro';
+import Video from '../components/Video.astro';
+import Gallery from '../components/Gallery.astro';
+import { articles, articleUrl, pick, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+const all = await articles(lang);
+const videos = all.filter((a) => a.data.videos.length);
+const photos = all.filter((a) => a.data.section === 'photos');
+---
+<Layout lang={lang} path="polymesa" title={L('Βίντεο και φωτογραφίες', 'Videos and photos')}>
+  <div class="pagehead"><div class="wrap"><h1>{L('Βίντεο και φωτογραφίες', 'Videos and photos')}</h1></div></div>
+  <div class="wrap section"><h2 style="margin-bottom:1.5rem">{L('Βίντεο', 'Videos')}</h2><div class="videos">{videos.map((a) => <Video {...a.data.videos[0]} title={a.data.title} lang={lang} href={articleUrl(a)} />)}</div></div>
+  <div class="section" style="background:#fff"><div class="wrap"><h2 style="margin-bottom:1.5rem">{L('Φωτογραφίες', 'Photos')}</h2>
+    {photos.map((a) => <section><h3 style="margin-bottom:.8rem"><a href={articleUrl(a)}>{a.data.title}</a></h3><Gallery images={a.data.images} title={a.data.title} lang={lang} /></section>)}</div></div>
+</Layout>

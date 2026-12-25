@@ -1,0 +1,10 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { pick, type Lang } from '../lib/site';
+const { images, title, lang, whole } = Astro.props as { images: ImageMetadata[]; title: string; lang: Lang; whole?: boolean };
+const full = await Promise.all(images.map((src) => getImage({ src, width: Math.min(src.width, 1920), format: 'webp' })));
+const word = pick(lang)('φωτογραφία', 'photo');
+---
+<div class:list={['gallery', images.length === 1 && 'one', whole && 'whole']}>
+  {images.map((src, i) => <button type="button" data-full={full[i].src}><Image src={src} alt={images.length > 1 ? `${title}, ${word} ${i + 1}` : title} widths={[400, 800, 1200]} sizes="(max-width: 46rem) 100vw, 46rem" /></button>)}
+</div>

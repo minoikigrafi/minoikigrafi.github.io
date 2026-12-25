@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import Layout from '../components/Layout.astro';
+import Gallery from '../components/Gallery.astro';
+import Video from '../components/Video.astro';
+import { articles, articleUrl, asset, excerpt, fmt, kinds, pick, slugOf, when, type Article } from '../lib/site';
+const { article: a } = Astro.props as { article: Article };
+const { lang, title, images, videos, pdfs, kind, section, videoGone } = a.data;
+const L = pick(lang);
+const { Content } = await render(a);
+const all = (await articles(lang)).filter((x) => x.data.section === section);
+const i = all.findIndex((x) => x.id === a.id);
+const past = +when(a) < Date.now() && ['seminar', 'workshop', 'talk', 'excursion', 'exhibition'].includes(kind) && section !== 'photos' && !videos.length && !!(a.body ?? '').trim() && slugOf(a) !== 'plirofories-symmetoxes-se-seminaria-minoikoy-politismoy';
+const names = { el: L('στα ελληνικά', 'in Greek'), en: L('στα αγγλικά', 'in English') };
+---
+<Layout lang={lang} path={`arthra/${slugOf(a)}`} title={title} description={excerpt(a, 155)} index>
+  <article class="wrap section"><div class="article">
+    <p class="byline">{L(...kinds[kind])}, {fmt(when(a), lang)}</p>
+    <h1 data-pagefind-meta="title" style="margin-bottom:1.6rem">{title}</h1>
+    {past && <p class="archived" data-pagefind-ignore>{L('Από το αρχείο: η ανακοίνωση αφορά εκδήλωση που έχει ολοκληρωθεί.', 'From the archive: this announcement is about an event that has already taken place.')}</p>}
+    {videos.map((v) => <Video {...v} title={title} lang={lang} />)}
+    {images.length > 0 && <Gallery images={images} title={title} lang={lang} whole={section !== 'photos'} />}
+    <div class="prose"><Content /></div>
+    {videoGone && <p class="soft">{L('Το βίντεο της εκδήλωσης δεν είναι πλέον διαθέσιμο στο YouTube.', 'The video of this event is no longer available on YouTube.')}</p>}
+    {pdfs.map((p) => <section class="pdf"><div class="actions"><a class="btn" href={asset(`images/pdf/${p.file}`)}>{L('Άνοιγμα PDF', 'Open PDF')} ({names[p.lang]})</a><a class="btn line" href={asset(`images/pdf/${p.file}`)} download>{L('Λήψη', 'Download')}</a></div>
+      <object data={asset(`images/pdf/${p.file}`)} type="application/pdf" aria-label={`${title}, PDF ${names[p.lang]}`}><p style="padding:1rem">{L('Η συσκευή σου δεν προβάλλει PDF μέσα στη σελίδα. Χρησιμοποίησε το κουμπί παραπάνω.', 'Your device cannot show PDFs inside the page. Use the button above.')}</p></object></section>)}
+    <nav class="pager" aria-label={L('Περισσότερα άρθρα', 'More articles')}>{all[i - 1] && <a href={articleUrl(all[i - 1])}>← {all[i - 1].data.title}</a>}{all[i + 1] && <a href={articleUrl(all[i + 1])} style="margin-left:auto;text-align:right">{all[i + 1].data.title} →</a>}</nav>
+  </div></article>
+</Layout>

@@ -1,0 +1,25 @@
+---
+import Layout from '../components/Layout.astro';
+import Rows from '../components/Rows.astro';
+import { articles, kinds, pick, when, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+const items = (await articles(lang)).filter((a) => ['news', 'videos', 'photos'].includes(a.data.section) || a.data.eventDate);
+const years = [...new Set(items.map((a) => when(a).getUTCFullYear()))];
+const present = Object.keys(kinds).filter((k) => items.some((a) => a.data.kind === k));
+---
+<Layout lang={lang} path="nea" title={L('Νέα και εκδηλώσεις', 'News and events')}>
+  <div class="pagehead"><div class="wrap"><h1>{L('Νέα και εκδηλώσεις', 'News and events')}</h1><p class="lead">{L('Το χρονολόγιο του σωματείου, από τα πρώτα σεμινάρια του 2015.', 'The association’s timeline, from the first seminars of 2015.')}</p></div></div>
+  <div class="wrap section" id="news">
+    <div class="chips" role="group" aria-label={L('Φίλτρο', 'Filter')}><button type="button" data-k="" aria-pressed="true">{L('Όλα', 'All')}</button>{present.map((k) => <button type="button" data-k={k} aria-pressed="false">{L(...kinds[k])} ({items.filter((a) => a.data.kind === k).length})</button>)}</div>
+    {years.map((y) => <section class="year"><h2>{y}</h2><Rows items={items.filter((a) => when(a).getUTCFullYear() === y)} /></section>)}
+  </div>
+</Layout>
+<script>
+  const root = document.getElementById('news')!;
+  root.querySelector('.chips')!.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-k]'); if (!b) return;
+    root.querySelectorAll<HTMLElement>('[data-k]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    root.querySelectorAll<HTMLElement>('.year').forEach((y) => { let any = false; y.querySelectorAll<HTMLElement>('li').forEach((li) => { li.hidden = !!b.dataset.k && li.dataset.kind !== b.dataset.k; any ||= !li.hidden; }); y.hidden = !any; });
+  });
+</script>

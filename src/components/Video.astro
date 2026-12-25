@@ -1,0 +1,14 @@
+---
+import { Image } from 'astro:assets';
+import { articleUrl, pick, type Lang } from '../lib/site';
+const { id, start, title, lang, href } = Astro.props as { id: string; start?: number; title: string; lang: Lang; href?: string };
+const thumbs = import.meta.glob<{ default: ImageMetadata }>('../assets/video/*.jpg', { eager: true });
+const img = thumbs[`../assets/video/${id}.jpg`]?.default;
+const L = pick(lang);
+---
+<figure class="video">
+  <button type="button" data-video={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1${start ? `&start=${start}` : ''}`} data-title={title} aria-label={`${L('Αναπαραγωγή', 'Play')}: ${title}`}>
+    {img && <Image src={img} alt="" widths={[400, 800, 1280]} sizes="(max-width: 46rem) 100vw, 46rem" />}<span class="play">{L('Αναπαραγωγή', 'Play')}</span>
+  </button>
+  {href && <figcaption><a href={href}>{title}</a></figcaption>}
+</figure>

@@ -1,0 +1,32 @@
+---
+import { geoMercator, geoPath } from 'd3-geo';
+import { merge } from 'topojson-client';
+import atlas from 'world-atlas/countries-10m.json';
+import { places } from '../data/places';
+import { pick, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+const W = 1200, H = 900;
+const proj = geoMercator().fitExtent([[0, 0], [W, H]], { type: 'MultiPoint', coordinates: [[20.4, 30.2], [35.2, 38.9]] } as any);
+const path = geoPath(proj).digits(1);
+const near = ['Greece', 'Turkey', 'Cyprus', 'N. Cyprus', 'Dhekelia', 'Akrotiri', 'Cyprus U.N. Buffer Zone', 'Egypt', 'Libya', 'Israel', 'Palestine', 'Lebanon', 'Syria', 'Jordan', 'Saudi Arabia', 'Albania', 'Macedonia', 'Bulgaria'];
+const all = (atlas as any).objects.countries.geometries;
+const d = path(merge(atlas as any, all.filter((g: any) => near.includes(g.properties.name))) as any)!;
+const at = (p: { lon: number; lat: number }) => proj([p.lon, p.lat])!;
+const k = at(places[0]);
+const routes = places.filter((p) => p.t === 'abroad').map((p) => { const q = at(p); const mx = (k[0] + q[0]) / 2 + (q[1] - k[1]) * 0.14, my = (k[1] + q[1]) / 2 - (q[0] - k[0]) * 0.14; return `M${k[0].toFixed(1)} ${k[1].toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; });
+const c1 = at({ lon: 23.25, lat: 35.95 }), c2 = at({ lon: 26.95, lat: 34.6 });
+const cw = c2[0] - c1[0], ch = cw * 0.75, cy = (c1[1] + c2[1]) / 2;
+const crete = [c1[0], cy - ch / 2, cw, ch].map((n) => +n.toFixed(1));
+---
+<div class="mapbox">
+  <svg class="map" viewBox={`0 0 ${W} ${H}`} data-crete={crete.join(' ')} role="group" aria-label={L('Χάρτης της Κρήτης και της ανατολικής Μεσογείου', 'Map of Crete and the eastern Mediterranean')}>
+    <path class="land" d={d} />
+    {routes.map((r) => <path class="route" d={r} />)}
+    {[...places].reverse().map((p) => { const [x, y] = at(p); return (
+      <g class:list={['pin', p.t, p.t !== 'abroad' && !['knossos', 'piraeus'].includes(p.id) && 'local', !['knossos', 'phaistos', 'zakros', 'kydonia', 'akrotiri'].includes(p.id) && p.t !== 'abroad' && p.id !== 'piraeus' && 'minor']} data-id={p.id} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} role="button" tabindex="0" aria-label={L(p.el, p.en)}>
+        <g><circle class="hit" r="20" /><circle r="7.5" /><text x={p.r ? -13 : 13} y={5 + (p.dy ?? 0)} text-anchor={p.r ? 'end' : 'start'}>{L(p.el, p.en)}</text></g>
+      </g>); })}
+  </svg>
+  <div class="mapctl"><button type="button" data-z="in" aria-label={L('Μεγέθυνση', 'Zoom in')}>+</button><button type="button" data-z="out" aria-label={L('Σμίκρυνση', 'Zoom out')}>−</button></div>
+</div>

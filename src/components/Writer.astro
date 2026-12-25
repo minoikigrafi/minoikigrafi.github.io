@@ -1,0 +1,54 @@
+---
+import { pick, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+---
+<div class="writer" data-known={L('Έτσι ακριβώς γράφεται στις πινακίδες.', 'This is exactly how it is spelled on the tablets.')} data-hint={L('Η Γραμμική Β γράφει συλλαβές, οπότε κάποια σύμφωνα χάνονται ή αποκτούν φωνήεν.', 'Linear B writes syllables, so some consonants disappear or gain a vowel.')} data-none={L('Γράψε ένα όνομα με ελληνικούς ή λατινικούς χαρακτήρες.', 'Type a name in Greek or Latin letters.')} data-file={L('grammiki-v', 'linear-b')}>
+  <label for="name">{L('Το όνομά σου', 'Your name')}</label>
+  <input id="name" type="text" value={L('Αριάδνη', 'Ariadne')} maxlength="40" autocomplete="off" spellcheck="false" />
+  <div class="tablet" role="img" aria-live="polite"></div>
+  <p class="note" role="status"></p>
+  <div class="actions"><button type="button" class="btn" data-save>{L('Κατέβασε την πινακίδα', 'Download the tablet')}</button><slot /></div>
+</div>
+<script>
+  import { transliterate } from '../lib/transliterate';
+  import { byValue } from '../data/linearb';
+  document.querySelectorAll<HTMLElement>('.writer').forEach((w) => {
+    const input = w.querySelector('input')!, tab = w.querySelector<HTMLElement>('.tablet')!, note = w.querySelector('.note')!, save = w.querySelector<HTMLButtonElement>('[data-save]')!;
+    let prev: string[] = [], words: ReturnType<typeof transliterate> = [];
+    const draw = () => {
+      words = transliterate(input.value);
+      const flat = words.flatMap((x) => x.syllables);
+      let i = 0;
+      tab.replaceChildren(...(words.length ? words : [{ syllables: [] as string[] }]).map((word) => {
+        const line = document.createElement('div'); line.className = 'line';
+        for (const s of word.syllables) {
+          const el = document.createElement('div'); el.className = 's' + (prev[i] === s ? '' : ' new');
+          const a = document.createElement('span'), b = document.createElement('small');
+          a.className = 'signs'; a.textContent = byValue[s].ch; b.textContent = s; a.style.animationDelay = `${i * 60}ms`;
+          el.append(a, b); line.append(el); i++;
+        }
+        return line;
+      }));
+      prev = flat;
+      tab.setAttribute('aria-label', words.map((x) => x.syllables.join('-')).join(' '));
+      note.textContent = !words.length ? w.dataset.none! : words.every((x) => x.attested) ? w.dataset.known! : w.dataset.hint!;
+      save.disabled = !words.length;
+    };
+    input.oninput = draw; draw();
+    save.onclick = async () => {
+      await document.fonts.load('150px "Noto Sans Linear B"', byValue.a.ch);
+      const rows = words.map((x) => x.syllables), W = Math.max(900, ...rows.map((r) => r.length * 170 + 160)), H = rows.length * 270 + 130;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d')!; g.fillStyle = '#ffc000'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#751417'; g.beginPath(); g.roundRect(30, 30, W - 60, H - 100, [60, 90, 70, 100]); g.fill();
+      g.textAlign = 'center';
+      rows.forEach((r, y) => {
+        if (y) { g.fillStyle = '#ffc000'; g.globalAlpha = .5; g.fillRect(80, 40 + y * 270, W - 160, 2); g.globalAlpha = 1; }
+        r.forEach((s, x) => { g.fillStyle = '#fff6dc'; g.font = '130px "Noto Sans Linear B"'; g.fillText(byValue[s].ch, 165 + x * 170, 195 + y * 270); g.fillStyle = '#ffc000'; g.font = '30px "Commissioner Variable", sans-serif'; g.fillText(s, 165 + x * 170, 258 + y * 270); });
+      });
+      g.fillStyle = '#571013'; g.font = '600 26px "Commissioner Variable", sans-serif'; g.textAlign = 'right'; g.fillText('minoikigrafi.gr', W - 40, H - 25);
+      const a = document.createElement('a'); a.download = `${w.dataset.file}-${words.map((x) => x.syllables.join('-')).join('_')}.png`; a.href = c.toDataURL('image/png'); a.click();
+    };
+  });
+</script>

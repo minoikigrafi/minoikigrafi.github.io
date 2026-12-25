@@ -1,0 +1,79 @@
+---
+import Layout from '../components/Layout.astro';
+import Writer from '../components/Writer.astro';
+import { byValue, signs, spell, words } from '../data/linearb';
+import { pick, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+const vowels = ['a', 'e', 'i', 'o', 'u'];
+const rows = ['', 'd', 'j', 'k', 'm', 'n', 'p', 'q', 'r', 's', 't', 'w', 'z'];
+const special = signs.slice(signs.findIndex((s) => s.v === 'a2'));
+const ideo: [number, string][] = [[0x10080, L('άνδρας', 'man')], [0x10081, L('γυναίκα', 'woman')], [0x10083, L('άλογο', 'horse')], [0x1008e, L('σιτάρι', 'wheat')], [0x1008f, L('κριθάρι', 'barley')], [0x10090, L('ελιές', 'olives')], [0x10092, L('κύπερος', 'cyperus')], [0x10095, L('λάδι', 'oil')], [0x10096, L('κρασί', 'wine')], [0x1009a, L('χαλκός', 'bronze')], [0x1009b, L('χρυσός', 'gold')], [0x1009d, L('μαλλί', 'wool')], [0x100a7, L('ύφασμα', 'cloth')], [0x100c9, L('ξίφος', 'sword')], [0x100cc, L('άρμα', 'chariot')], [0x100cf, L('τροχός', 'wheel')]];
+const data = { words: words.map(([tr, gr, el, en]) => ({ tr, gr, m: L(el, en), s: spell(tr) })), signs };
+---
+<Layout lang={lang} path="grammiki-v" title={L('Γραμμική Β: γράψε και μάθε', 'Linear B: write and learn')}>
+  <section class="hero"><div class="wrap"><h1 style="font-size:clamp(2.1rem,5vw,3.6rem)">{L('Γραμμική Β: γράψε και μάθε', 'Linear B: write and learn')}</h1><Writer lang={lang} /></div></section>
+
+  <section class="section"><div class="wrap">
+    <h2>{L('Το συλλαβάριο', 'The syllabary')}</h2>
+    <p class="lead" style="margin:.8rem 0 1.8rem">{L('Κάθε σημείο είναι μια συλλαβή: το σύμφωνο της γραμμής μαζί με το φωνήεν της στήλης. Πάτησε ένα σημείο για να δεις λέξεις που το περιέχουν.', 'Each sign is a syllable: the consonant of the row plus the vowel of the column. Press a sign to see words that contain it.')}</p>
+    <div class="split" id="syllabary">
+      <div>
+        <table class="grid"><thead><tr><th style="width:2.2rem"><span class="sr">{L('Σύμφωνο', 'Consonant')}</span></th>{vowels.map((v) => <th scope="col">-{v}</th>)}</tr></thead>
+          <tbody>{rows.map((c) => <tr><th scope="row">{c ? c + '-' : ''}</th>{vowels.map((v) => { const s = byValue[c + v]; return <td>{s && <button type="button" class="sign" data-v={s.v} aria-pressed="false"><span class="signs">{s.ch}</span><small>{s.v}</small></button>}</td>; })}</tr>)}</tbody></table>
+        <h3 style="margin:2rem 0 .8rem">{L('Σύνθετα και πρόσθετα σημεία', 'Complex and additional signs')}</h3>
+        <div class="special">{special.map((s) => <button type="button" class="sign" data-v={s.v} aria-pressed="false"><span class="signs">{s.ch}</span><small>{s.v}</small></button>)}</div>
+      </div>
+      <aside class="panel" aria-live="polite"><div class="signs big"></div><h3></h3><p class="soft no"></p><ul class="words"></ul><p class="none soft" hidden>{L('Δεν υπάρχει στις λέξεις αυτής της σελίδας.', 'It does not appear in the words on this page.')}</p></aside>
+    </div>
+  </div></section>
+
+  <section class="section quiz" id="quiz" data-right={L('Σωστά!', 'Correct!')} data-was={L('Ήταν', 'It was')} data-score={L('Σκορ', 'Score')}><div class="wrap">
+    <h2>{L('Ποια συλλαβή είναι;', 'Which syllable is this?')}</h2>
+    <div class="signs ask"></div><div class="opts"></div><p class="note" role="status"></p>
+    <button type="button" class="btn" data-next>{L('Επόμενο σημείο', 'Next sign')}</button>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <h2 style="margin-bottom:1.5rem">{L('Λέξεις από τις πινακίδες', 'Words from the tablets')}</h2>
+    <ul class="words">{data.words.map((w) => <li><span class="signs">{w.s}</span><b>{w.tr}</b> <span lang="grc">{w.gr}</span><br /><span class="soft">{w.m}</span></li>)}</ul>
+  </div></section>
+
+  <section class="section" style="background:#fff"><div class="wrap">
+    <h2>{L('Ιδεογράμματα', 'Ideograms')}</h2>
+    <p class="lead" style="margin:.8rem 0 1.5rem">{L('Οι γραφείς σημείωναν με μια εικόνα τι μετρούσαν: ανθρώπους, ζώα, προϊόντα, όπλα.', 'Scribes used a picture to show what they were counting: people, animals, goods, weapons.')}</p>
+    <div class="special">{ideo.map(([cp, m]) => <div class="sign" style="text-align:center;padding:.6rem .2rem"><span class="signs">{String.fromCodePoint(cp)}</span><small>{m}</small></div>)}</div>
+  </div></section>
+  <script type="application/json" id="lb" set:html={JSON.stringify(data)} />
+</Layout>
+<script>
+  const { words, signs } = JSON.parse(document.getElementById('lb')!.textContent!);
+  const root = document.getElementById('syllabary')!, panel = root.querySelector('.panel')!;
+  const el = (t: string, c: string, x: string) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = x; return e; };
+  const pick = (v: string) => {
+    const s = signs.find((x: any) => x.v === v);
+    root.querySelectorAll<HTMLElement>('.sign').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    panel.querySelector('.big')!.textContent = s.ch; panel.querySelector('h3')!.textContent = v; panel.querySelector('.no')!.textContent = s.no;
+    const hits = words.filter((w: any) => w.tr.split('-').includes(v));
+    panel.querySelector('.words')!.replaceChildren(...hits.map((w: any) => { const li = document.createElement('li'); li.append(el('span', 'signs', w.s), el('b', '', w.tr), ` ${w.gr}`, document.createElement('br'), el('span', 'soft', w.m)); return li; }));
+    panel.querySelector<HTMLElement>('.none')!.hidden = hits.length > 0;
+  };
+  root.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-v]'); if (b) pick(b.dataset.v!); });
+  pick('ko');
+
+  const quiz = document.getElementById('quiz')!, opts = quiz.querySelector('.opts')!, note = quiz.querySelector('.note')!;
+  const pool = signs.filter((s: any) => /^[a-z]{1,2}$/.test(s.v) && s.v !== 'au');
+  let right = 0, total = 0, last = '';
+  const ask = () => {
+    const mix = [...pool].filter((s: any) => s.v !== last).map((s) => [Math.random(), s] as const).sort((a, b) => a[0] - b[0]).slice(0, 4).map((x) => x[1]) as any[];
+    const ans = mix[Math.floor(Math.random() * 4)]; last = ans.v;
+    quiz.querySelector('.ask')!.textContent = ans.ch; note.textContent = total ? `${quiz.dataset.score}: ${right}/${total}` : '';
+    let done = false;
+    opts.replaceChildren(...mix.map((s) => { const b = el('button', '', s.v) as HTMLButtonElement; b.type = 'button'; b.onclick = () => {
+      if (done) return; done = true; total++; const ok = s.v === ans.v; if (ok) right++; else b.className = 'wrong';
+      [...opts.children].find((x) => x.textContent === ans.v)!.className = 'right';
+      note.textContent = `${ok ? quiz.dataset.right : `${quiz.dataset.was} ${ans.v}.`} ${quiz.dataset.score}: ${right}/${total}`;
+    }; return b; }));
+  };
+  quiz.querySelector<HTMLButtonElement>('[data-next]')!.onclick = ask; ask();
+</script>

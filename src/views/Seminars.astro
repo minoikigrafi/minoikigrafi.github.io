@@ -1,0 +1,14 @@
+---
+import Layout from '../components/Layout.astro';
+import Rows from '../components/Rows.astro';
+import { EMAIL, articles, pick, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+const items = (await articles(lang)).filter((a) => ['seminar', 'workshop'].includes(a.data.kind));
+---
+<Layout lang={lang} path="seminaria" title={L('Σεμινάρια', 'Seminars')}>
+  <div class="pagehead"><div class="wrap"><h1>{L('Σεμινάρια Γραμμικής Β και μινωικής τεχνολογίας', 'Seminars on Linear B and Minoan technology')}</h1>
+    <p class="lead">{L('Για να μάθεις πότε ξεκινά το επόμενο σεμινάριο ή να δηλώσεις συμμετοχή, στείλε μας e-mail με το όνομά σου.', 'To find out when the next seminar starts, or to register, send us an e-mail with your name.')}</p>
+    <p style="margin:1.5rem 0 0"><a class="btn" href={`mailto:${EMAIL}`}>{EMAIL}</a></p></div></div>
+  <div class="wrap section"><h2 style="margin-bottom:1.5rem">{L('Σεμινάρια και εργαστήρια ως σήμερα', 'Seminars and workshops so far')}</h2><Rows items={items} /></div>
+</Layout>

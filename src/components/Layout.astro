@@ -1,0 +1,118 @@
+---
+import '@fontsource-variable/commissioner/full.css';
+import '@fontsource/noto-sans-linear-b/400.css';
+import '@fontsource/noto-sans-linear-a/400.css';
+import '@fontsource/noto-sans-cypro-minoan/400.css';
+import '../styles/global.css';
+import Banner from './Banner.astro';
+import { EMAIL, FACEBOOK, asset, nav, pick, url, type Lang } from '../lib/site';
+interface Props { lang: Lang; path: string; title?: string; description?: string; index?: boolean; home?: boolean }
+const { lang, path, title, description, index = false, home = false } = Astro.props;
+const L = pick(lang);
+const name = L('Μινωικός Πολιτισμός και Γραφές', 'Minoan Civilization and Scripts');
+const desc = description || L('Σωματείο για τον μινωικό πολιτισμό και τις αιγαιακές γραφές. Σεμινάρια Γραμμικής Β, ομιλίες και ξεναγήσεις στο Ηράκλειο Κρήτης.', 'An association for Minoan civilisation and the Aegean scripts. Linear B seminars, talks and tours in Heraklion, Crete.');
+const abs = (l: Lang) => new URL(url(l, path), Astro.site).href;
+const other = lang === 'en' ? 'el' : 'en';
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${name}` : name}</title>
+    <meta name="description" content={desc} />
+    <link rel="icon" href={asset('favicon.png')} />
+    <link rel="canonical" href={abs(lang)} />
+    <link rel="alternate" hreflang="el" href={abs('el')} />
+    <link rel="alternate" hreflang="en" href={abs('en')} />
+    <meta property="og:title" content={title ?? name} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#751417" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{L('Μετάβαση στο περιεχόμενο', 'Skip to content')}</a>
+    <Banner lang={lang} />
+    <div class="top">
+      <div class="wrap">
+        <nav class="nav" aria-label={L('Κύριο μενού', 'Main menu')}>
+          <a href={url(lang)} aria-current={home ? 'page' : undefined}>{L('Αρχική', 'Home')}</a>
+          {nav.map(([p, el, en]) => <a href={url(lang, p)} aria-current={path === p ? 'page' : undefined}>{L(el, en)}</a>)}
+        </nav>
+        <div class="tools">
+          <button type="button" id="open-search" aria-label={L('Αναζήτηση', 'Search')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5.5 5.5" /></svg></button>
+          <a href={url(other, path)} hreflang={other} lang={other} aria-label={other === 'en' ? 'English' : 'Ελληνικά'}>{other === 'en' ? 'EN' : 'ΕΛ'}</a>
+        </div>
+      </div>
+    </div>
+    <main id="main" data-pagefind-body={index ? true : undefined}><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <div><h2>{name}</h2><p>{L('Μη κερδοσκοπικό σωματείο, Ηράκλειο Κρήτης. Έτος ίδρυσης 2015.', 'Non-profit association, Heraklion, Crete. Founded in 2015.')}</p></div>
+        <div><h2>{L('Επικοινωνία', 'Contact')}</h2><ul><li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li><li><a href={FACEBOOK}>{L('Η ομάδα μας στο Facebook', 'Our Facebook group')}</a></li></ul></div>
+        <div><h2>{L('Διασυνδέσεις', 'Links')}</h2><ul>
+          <li><a href="https://heraklionmuseum.gr/">{L('Αρχαιολογικό Μουσείο Ηρακλείου', 'Heraklion Archaeological Museum')}</a></li>
+          <li><a href="https://www.nhmc.uoc.gr/">{L('Μουσείο Φυσικής Ιστορίας Κρήτης', 'Natural History Museum of Crete')}</a></li>
+          <li><a href="https://www.cretaquarium.gr/">{L('Ενυδρείο Κρήτης', 'Cretaquarium')}</a></li>
+          <li><a href="https://www.uoc.gr/">{L('Πανεπιστήμιο Κρήτης', 'University of Crete')}</a></li>
+          <li><a href="https://www.forth.gr/">{L('Ίδρυμα Τεχνολογίας και Έρευνας', 'Foundation for Research and Technology (FORTH)')}</a></li>
+        </ul></div>
+      </div>
+    </footer>
+    <dialog class="search" id="search" aria-label={L('Αναζήτηση', 'Search')} data-pagefind={asset('pagefind/pagefind.js')} data-none={L('Κανένα αποτέλεσμα.', 'No results.')} data-off={L('Η αναζήτηση λειτουργεί μόνο στην τελική έκδοση (npm run build).', 'Search only works in the built site (npm run build).')} data-n={L('αποτελέσματα', 'results')} data-one={L('αποτέλεσμα', 'result')}>
+      <div class="in">
+        <div class="bar"><input type="search" aria-label={L('Αναζήτηση στα άρθρα', 'Search the articles')} placeholder={L('Αναζήτηση στα άρθρα', 'Search the articles')} /><button type="button" class="btn line" data-close>{L('Κλείσιμο', 'Close')}</button></div>
+        <p class="note soft" role="status"></p><ol></ol>
+      </div>
+    </dialog>
+    <dialog class="lightbox" id="lightbox" aria-label={L('Φωτογραφία', 'Photo')}>
+      <img alt="" /><div class="bar"><button type="button" data-prev>{L('Προηγούμενη', 'Previous')}</button><span></span><button type="button" data-next>{L('Επόμενη', 'Next')}</button><button type="button" data-close>{L('Κλείσιμο', 'Close')}</button></div>
+    </dialog>
+    <script>
+      const $ = <T extends Element>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
+
+      // Search. Pagefind's index is created by the build, so it loads on first use.
+      const dlg = $<HTMLDialogElement>('#search'), q = $<HTMLInputElement>('input', dlg), msg = $('.note', dlg), list = $('ol', dlg);
+      let pf: any;
+      // On phones, bring the current page into view in the swipeable menu.
+      const here = document.querySelector<HTMLElement>(".nav [aria-current]");
+      if (here) document.fonts.ready.then(() => { here.parentElement!.scrollLeft = here.offsetLeft - here.parentElement!.offsetLeft - 24; });
+      $<HTMLButtonElement>('#open-search').onclick = async () => {
+        dlg.showModal(); q.focus();
+        if (!pf) try { pf = await import(/* @vite-ignore */ dlg.dataset.pagefind!); await pf.init(); } catch { msg.textContent = dlg.dataset.off!; }
+      };
+      let turn = 0;
+      q.oninput = async () => {
+        const mine = ++turn, text = q.value.trim();
+        if (!pf) return;
+        if (!text) { list.innerHTML = ''; msg.textContent = ''; return; }
+        await new Promise((r) => setTimeout(r, 150));
+        if (mine !== turn) return;
+        const res = await pf.search(text);
+        const top = await Promise.all(res.results.slice(0, 12).map((r: any) => r.data()));
+        if (mine !== turn) return;
+        msg.textContent = res.results.length ? `${res.results.length} ${res.results.length === 1 ? dlg.dataset.one : dlg.dataset.n}` : dlg.dataset.none!;
+        list.replaceChildren(...top.map((d: any) => {
+          const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span');
+          a.href = d.url; b.textContent = d.meta.title; s.innerHTML = d.excerpt; a.append(b, s); li.append(a); return li;
+        }));
+      };
+
+      // Photos
+      const box = $<HTMLDialogElement>('#lightbox'), pic = $<HTMLImageElement>('img', box), n = $('span', box);
+      let set: HTMLButtonElement[] = [], at = 0;
+      const show = (i: number) => { at = (i + set.length) % set.length; pic.src = set[at].dataset.full!; pic.alt = $<HTMLImageElement>('img', set[at]).alt; n.textContent = `${at + 1} / ${set.length}`; };
+      document.addEventListener('click', (e) => {
+        const t = e.target as HTMLElement, b = t.closest<HTMLButtonElement>('[data-full]');
+        if (b) { set = [...b.closest('.gallery')!.querySelectorAll<HTMLButtonElement>('[data-full]')]; show(set.indexOf(b)); box.classList.toggle('single', set.length < 2); box.querySelectorAll<HTMLElement>('[data-prev],[data-next]').forEach((x) => (x.hidden = set.length < 2)); box.showModal(); }
+        if (t.closest('[data-close]')) t.closest('dialog')!.close();
+        if (t === dlg) dlg.close();
+        const v = t.closest<HTMLButtonElement>('[data-video]');
+        if (v) { const f = document.createElement('iframe'); f.src = v.dataset.video!; f.title = v.dataset.title!; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; v.replaceWith(f); f.focus(); }
+      });
+      $<HTMLButtonElement>('[data-prev]', box).onclick = () => show(at - 1);
+      $<HTMLButtonElement>('[data-next]', box).onclick = () => show(at + 1);
+      box.onkeydown = (e) => { if (set.length < 2) return; if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); };
+    </script>
+  </body>
+</html>

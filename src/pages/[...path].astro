@@ -1,0 +1,28 @@
+---
+import { articles, slugOf, type Lang } from '../lib/site';
+import Home from '../views/Home.astro';
+import Scripts from '../views/Scripts.astro';
+import LinearB from '../views/LinearB.astro';
+import Disc from '../views/Disc.astro';
+import Map from '../views/Map.astro';
+import News from '../views/News.astro';
+import Seminars from '../views/Seminars.astro';
+import Media from '../views/Media.astro';
+import About from '../views/About.astro';
+import Article from '../views/Article.astro';
+
+export async function getStaticPaths() {
+  const views = { '': 'home', grafes: 'scripts', 'grammiki-v': 'linearb', diskos: 'disc', xartis: 'map', nea: 'news', seminaria: 'seminars', polymesa: 'media', somateio: 'about' };
+  const out: any[] = [];
+  for (const lang of ['el', 'en'] as Lang[]) {
+    const pre = lang === 'en' ? 'en' : '';
+    const add = (path: string, props: object) => out.push({ params: { path: [pre, path].filter(Boolean).join('/') || undefined }, props: { lang, ...props } });
+    for (const [path, view] of Object.entries(views)) add(path, { view });
+    for (const article of await articles(lang)) add(`arthra/${slugOf(article)}`, { view: 'article', article });
+  }
+  return out;
+}
+const { view, lang, article } = Astro.props;
+const View = { home: Home, scripts: Scripts, linearb: LinearB, disc: Disc, map: Map, news: News, seminars: Seminars, media: Media, about: About }[view as string]!;
+---
+{view === 'article' ? <Article article={article} /> : <View lang={lang} />}

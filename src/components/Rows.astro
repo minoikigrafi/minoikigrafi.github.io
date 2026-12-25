@@ -1,0 +1,8 @@
+---
+import { articleUrl, excerpt, fmt, kinds, pick, when, type Article } from '../lib/site';
+const { items, h = 'h3' } = Astro.props as { items: Article[]; h?: 'h2' | 'h3' };
+const H = h;
+---
+<ul class="rows">
+  {items.map((a) => <li data-kind={a.data.kind}><a href={articleUrl(a)}><span class="meta"><b>{pick(a.data.lang)(...kinds[a.data.kind])}</b>{fmt(when(a), a.data.lang)}</span><span><H>{a.data.title}</H>{excerpt(a) && <p>{excerpt(a)}</p>}</span></a></li>)}
+</ul>

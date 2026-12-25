@@ -1,0 +1,22 @@
+---
+import { render } from 'astro:content';
+import Layout from '../components/Layout.astro';
+import { EMAIL, FACEBOOK, articles, articleUrl, pick, slugOf, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+const all = await articles(lang);
+const by = (s: string) => all.find((a) => slugOf(a) === s)!;
+const aims = by('skopos-tou-somateiou'), hon = by('epitima-meli'), con = by('epikoinonia'), board = by('neo-dioikitiko-sympvoylio');
+const [A, H, C] = await Promise.all([aims, hon, con].map((x) => render(x)));
+---
+<Layout lang={lang} path="somateio" title={L('Το σωματείο', 'The association')}>
+  <div class="pagehead"><div class="wrap"><h1>{L('Το σωματείο', 'The association')}</h1><p class="lead">{L('Μη κερδοσκοπικό σωματείο με έδρα το Ηράκλειο Κρήτης.', 'A non-profit association based in Heraklion, Crete.')}</p></div></div>
+  <div class="wrap section split">
+    <div class="prose"><h2 style="margin-bottom:1rem">{aims.data.title}</h2><A.Content /></div>
+    <div>
+      <section id="epikoinonia" style="margin-bottom:2.5rem"><h2 style="margin-bottom:1rem">{con.data.title}</h2><C.Content /><p class="actions"><a class="btn" href={`mailto:${EMAIL}`}>{L('Στείλε e-mail', 'Send an e-mail')}</a><a class="btn line" href={FACEBOOK}>Facebook</a></p></section>
+      <section><h2 style="margin-bottom:1rem">{hon.data.title}</h2><H.Content /></section>
+      <p><a href={articleUrl(board)}>{L('Διοικητικό συμβούλιο (2016)', 'Board (2016)')}</a></p>
+    </div>
+  </div>
+</Layout>

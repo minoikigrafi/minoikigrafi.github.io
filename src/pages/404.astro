@@ -1,0 +1,14 @@
+---
+import Layout from '../components/Layout.astro';
+import { articles, articleUrl, url } from '../lib/site';
+const map = Object.fromEntries((await articles('el')).flatMap((a) => a.data.oldIds.map((id) => [id, articleUrl(a)])));
+---
+<Layout lang="el" path="" title="Η σελίδα δεν βρέθηκε">
+  <div class="pagehead"><div class="wrap"><h1>Η σελίδα δεν βρέθηκε</h1><p class="lead">Ο σύνδεσμος ίσως είναι παλιός. Δοκιμάστε την αναζήτηση ή ξεκινήστε από την αρχική σελίδα.</p><p class="lead" lang="en">This page was not found. Try the search, or start from the home page.</p></div></div>
+  <div class="wrap section actions"><a class="btn" href={url('el')}>Αρχική σελίδα</a><a class="btn line" href={url('en')} lang="en">English home page</a></div>
+  <script is:inline define:vars={{ map }}>
+    // Old Joomla links carry the article id: /index.php/<menu>/52-title
+    const m = location.pathname.match(/\/(\d+)-[^/]*\/?$/) || location.search.match(/[?&]id=(\d+)/);
+    if (/index\.php/.test(location.pathname) && m && map[m[1]]) location.replace(map[m[1]]);
+  </script>
+</Layout>

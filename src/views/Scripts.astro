@@ -1,0 +1,26 @@
+---
+import Layout from '../components/Layout.astro';
+import Rows from '../components/Rows.astro';
+import { articles, pick, url, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+const all = await articles(lang);
+const range = (a: number, n: number) => Array.from({ length: n }, (_, i) => String.fromCodePoint(a + i)).join(' ');
+const list = [
+  { id: 'ieroglyfika', t: L('Κρητική ιερογλυφική', 'Cretan Hieroglyphic'), when: L('περίπου 2100–1700 π.Χ.', 'about 2100–1700 BC'), s: '', p: L('Η παλαιότερη γραφή της Κρήτης, γνωστή κυρίως από σφραγιδόλιθους και πήλινα έγγραφα. Δεν έχει αποκρυπτογραφηθεί.', 'The oldest script of Crete, known mainly from sealstones and clay documents. It has not been deciphered.') },
+  { id: 'linear-a', t: L('Γραμμική Α', 'Linear A'), when: L('περίπου 1800–1450 π.Χ.', 'about 1800–1450 BC'), s: range(0x10600, 7), p: L('Η γραφή της μινωικής διοίκησης και των ιερών. Αρκετά σημεία της μοιάζουν με της Γραμμικής Β, η γλώσσα της όμως παραμένει ζητούμενο.', 'The script of Minoan administration and shrines. Many of its signs resemble Linear B, but its language is still an open question.') },
+  { id: 'phaistos', t: L('Δίσκος της Φαιστού', 'The Phaistos Disc'), when: L('βρέθηκε το 1908', 'found in 1908'), s: range(0x101d0, 6), p: L('Ένα μοναδικό πήλινο κείμενο, τυπωμένο με σφραγίδες. Έχουν προταθεί πολλές αναγνώσεις, καμία δεν είναι γενικά αποδεκτή.', 'A unique clay text printed with stamps. Many readings have been proposed; none is generally accepted.'), go: ['diskos', L('Εξερεύνησε τον δίσκο', 'Explore the disc')] },
+  { id: 'linear-b', t: L('Γραμμική Β', 'Linear B'), when: L('περίπου 1450–1200 π.Χ.', 'about 1450–1200 BC'), s: range(0x10000, 7), p: L('Η πρώτη γραφή της ελληνικής γλώσσας. Την αποκρυπτογράφησε ο Μάικλ Βέντρις το 1952.', 'The first script used to write Greek. Michael Ventris deciphered it in 1952.'), go: ['grammiki-v', L('Μάθε τα σημεία', 'Learn the signs')] },
+  { id: 'cypro-minoan', t: L('Κυπρομινωική', 'Cypro-Minoan'), when: L('περίπου 1550–1050 π.Χ.', 'about 1550–1050 BC'), s: range(0x12f90, 7), p: L('Γραφή της Κύπρου της Ύστερης Εποχής του Χαλκού, συγγενής με τη Γραμμική Α. Δεν έχει αποκρυπτογραφηθεί.', 'The script of Late Bronze Age Cyprus, related to Linear A. It has not been deciphered.') },
+];
+---
+<Layout lang={lang} path="grafes" title={L('Οι αιγαιακές γραφές', 'The Aegean scripts')}>
+  <div class="pagehead"><div class="wrap"><h1>{L('Οι αιγαιακές γραφές', 'The Aegean scripts')}</h1><p class="lead">{L('Πέντε γραφές της Εποχής του Χαλκού. Μόνο η μία διαβάζεται με βεβαιότητα.', 'Five scripts of the Bronze Age. Only one can be read with certainty.')}</p></div></div>
+  <div class="wrap" style="padding-block:1.5rem 3rem">
+    {list.map((x) => { const items = all.filter((a) => a.data.script === x.id); return (
+      <section class="script" id={x.id} style={x === list[0] ? 'border-top:0' : ''}>
+        <div><h2>{x.t}</h2><p class="soft">{x.when}</p>{x.s && <div class="signs" aria-hidden="true">{x.s}</div>}</div>
+        <div><p class="lead">{x.p}</p>{x.go && <p><a class="btn" href={url(lang, x.go[0])}>{x.go[1]}</a></p>}{items.length > 0 && <Rows items={items} />}</div>
+      </section>); })}
+  </div>
+</Layout>

@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../components/Layout.astro';
+import Writer from '../components/Writer.astro';
+import Rows from '../components/Rows.astro';
+import Video from '../components/Video.astro';
+import Disc from '../components/Disc.astro';
+import { articles, articleUrl, pick, slugOf, url, type Lang } from '../lib/site';
+import p5 from '../assets/photos/5.jpg';
+import p13 from '../assets/photos/13.jpg';
+import p1 from '../assets/photos/1.jpg';
+import p14 from '../assets/photos/14.jpg';
+import p46 from '../assets/photos/qewgetgh74.jpg';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+const all = await articles(lang);
+const by = (s: string) => all.find((a) => slugOf(a) === s)!;
+const news = all.filter((a) => ['news', 'seminars'].includes(a.data.section)).slice(0, 4);
+const tour = articleUrl(by('ksenagisi-stin-anemospilia-pou-egine-stis-7-6-2015')), clay = articleUrl(by('fotografies-apo-seminario-piloplastikis')), oil = articleUrl(by('apo-tin-paragogi-tou-minoikoy-elaiou'));
+const vids = ['minoikoi-paraploi', 'iatriki-kai-votana-sti-minoiki-kriti-oktosximi-aspida-faethon-atlantis', 'i-texnologia-aixmis-stin-arxaiotita-o-mixanismos-ton-antikythiron'].map(by);
+---
+<Layout lang={lang} path="" home>
+  <section class="hero"><div class="wrap">
+    <h1>{L('Γράψε το όνομά σου στην πρώτη γραφή της Ευρώπης', 'Write your name in the first writing of Europe')}</h1>
+    <Writer lang={lang}><a class="btn line" href={url(lang, 'grammiki-v')}>{L('Μάθε τα σημεία', 'Learn the signs')}</a></Writer>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="head"><h2>{L('Τα νέα μας', 'Our news')}</h2><a href={url(lang, 'nea')}>{L('Όλα τα νέα', 'All news')}</a></div>
+    <Rows items={news} />
+  </div></section>
+
+  <section class="section" style="background:#fff"><div class="wrap explore">
+    <a class="art" href={url(lang, 'diskos')} tabindex="-1" aria-hidden="true"><Disc side="A" label="" /></a>
+    <div>
+      <h2>{L('Εξερεύνησε τον Δίσκο της Φαιστού σημείο προς σημείο', 'Explore the Phaistos Disc sign by sign')}</h2>
+      <p class="lead" style="margin-top:1rem">{L('45 διαφορετικά σημεία, 61 ομάδες, δύο όψεις. Επίλεξε ένα σημείο και δες πού επαναλαμβάνεται.', '45 different signs, 61 groups, two sides. Pick a sign and see where it repeats.')}</p>
+      <div class="actions"><a class="btn" href={url(lang, 'diskos')}>{L('Άνοιξε τον δίσκο', 'Open the disc')}</a><a class="btn line" href={url(lang, 'xartis')}>{L('Χάρτης του μινωικού κόσμου', 'Map of the Minoan world')}</a></div>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="head"><h2>{L('Φωτογραφίες από δράσεις', 'Photos from our activities')}</h2><a href={url(lang, 'polymesa')}>{L('Όλες οι φωτογραφίες', 'All photos')}</a></div>
+    <div class="strip">
+      <a href={tour}><Image src={p5} alt={L('Ξενάγηση στα Ανεμόσπηλια, 2015', 'Tour of Anemospilia, 2015')} /></a>
+      <a href={clay}><Image src={p13} alt={L('Χάραξη πήλινης πινακίδας', 'Incising a clay tablet')} /></a>
+      <a href={oil}><Image src={p46} alt={L('Παραγωγή μινωικού ελαίου', 'Making Minoan oil')} /></a>
+      <a href={tour}><Image src={p1} alt={L('Ομιλία στο ύπαιθρο', 'An open-air talk')} /></a>
+      <a href={clay}><Image src={p14} alt={L('Σεμινάριο πηλοπλαστικής στους Ασίτες', 'Pottery seminar in Asites')} /></a>
+    </div>
+  </div></section>
+
+  <section class="section" style="background:#fff"><div class="wrap">
+    <div class="head"><h2>{L('Ομιλίες και εκπομπές', 'Talks and broadcasts')}</h2><a href={url(lang, 'polymesa')}>{L('Όλα τα βίντεο', 'All videos')}</a></div>
+    <div class="videos">{vids.map((a) => <Video {...a.data.videos[0]} title={a.data.title} lang={lang} href={articleUrl(a)} />)}</div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <h2>{L('Το σωματείο', 'The association')}</h2>
+    <p class="lead" style="margin-top:1rem">{L('Μελετάμε και διδάσκουμε τη γραφή και την τεχνολογία του Κρητομυκηναϊκού πολιτισμού, με σεμινάρια, ομιλίες, ξεναγήσεις και εργαστήρια στην Κρήτη.', 'We study and teach the writing and technology of the Creto-Mycenaean civilisation, with seminars, talks, tours and workshops in Crete.')}</p>
+    <div class="actions"><a class="btn" href={url(lang, 'somateio')}>{L('Γνώρισέ μας', 'About us')}</a><a class="btn line" href={url(lang, 'seminaria')}>{L('Σεμινάρια', 'Seminars')}</a></div>
+  </div></section>
+</Layout>

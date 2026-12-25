@@ -1,0 +1,27 @@
+{
+  "name": "minoikigrafi",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist && node scripts/redirects.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/commissioner": "^6.0.0",
+    "@fontsource/noto-sans-cypro-minoan": "^6.0.0",
+    "@fontsource/noto-sans-linear-a": "^6.0.0",
+    "@fontsource/noto-sans-linear-b": "^6.0.0",
+    "astro": "^7.5.3",
+    "d3-geo": "^3.1.2",
+    "pagefind": "^1.6.0",
+    "sharp": "^0.35.6",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "turndown": "^7.2.5"
+  }
+}

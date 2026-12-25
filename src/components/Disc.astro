@@ -1,0 +1,38 @@
+---
+import { glyph, sides } from '../data/disc';
+const { side, label } = Astro.props as { side: 'A' | 'B'; label: string };
+const R = 478, inner = 34, step = 50, gap = 17;
+const seq = sides[side].flatMap((w) => [...w.signs.map((n, i) => ({ n, stroke: w.stroke && i === w.signs.length - 1 })), { n: -1, stroke: false }]);
+const length = seq.reduce((s, x) => s + (x.n < 0 ? gap : step), 0);
+// Pitch of the spiral so that the whole text fills the disc from rim to centre.
+let pitch = (Math.PI * (R * R - inner * inner)) / length;
+const r0 = R - pitch * 0.42;
+pitch = (Math.PI * (r0 * r0 - inner * inner)) / length;
+const rad = (t: number) => r0 - (pitch * t) / (2 * Math.PI);
+let t = 0;
+const items = seq.map((x) => {
+  const d = x.n < 0 ? gap : step;
+  const mid = t + d / 2 / rad(t);
+  const r = rad(mid);
+  t += d / r;
+  // Reading starts at the bottom of the rim and runs clockwise.
+  const a = Math.PI / 2 + mid;
+  return { ...x, x: 500 + r * Math.cos(a), y: 500 + r * Math.sin(a), rot: (mid * 180) / Math.PI, a, r };
+});
+const pts: string[] = [];
+for (let u = 0; u <= t; u += 0.06) { const r = rad(u) - pitch / 2; if (r < 8) break; pts.push(`${(500 + r * Math.cos(u + Math.PI / 2)).toFixed(1)},${(500 + r * Math.sin(u + Math.PI / 2)).toFixed(1)}`); }
+const size = Math.min(pitch * 0.8, 64);
+const f = (n: number) => n.toFixed(1);
+---
+<svg class="disc" viewBox="0 0 1000 1000" role="img" aria-label={label}>
+  <circle class="edge" cx="500" cy="506" r="488" /><circle class="clay" cx="500" cy="500" r="484" />
+  {/* The figures on the disc face right. Unicode draws them mirrored, so each one is flipped back. */}
+  <polyline class="groove" points={pts.join(' ')} />
+  {items.map((s) => s.n < 0
+    ? <line class="groove" x1={f(500 + (s.r - pitch / 2) * Math.cos(s.a))} y1={f(500 + (s.r - pitch / 2) * Math.sin(s.a))} x2={f(500 + (s.r + pitch / 2) * Math.cos(s.a))} y2={f(500 + (s.r + pitch / 2) * Math.sin(s.a))} />
+    : <g class="g" data-n={s.n || undefined} transform={`translate(${f(s.x)} ${f(s.y)}) rotate(${f(s.rot)})`}>
+        <circle class="hit" r={f(step * 0.52)} />
+        {s.n ? <text transform="scale(-1 1)" font-size={f(size)} text-anchor="middle" dominant-baseline="central">{glyph(s.n)}</text> : <circle r="14" fill="#a86c33" />}
+        {s.stroke && <path class="groove" d={`M-9 ${f(pitch * 0.32)}l12 ${f(pitch * 0.14)}`} />}
+      </g>)}
+</svg>

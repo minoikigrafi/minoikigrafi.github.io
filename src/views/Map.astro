@@ -1,0 +1,80 @@
+---
+import Layout from '../components/Layout.astro';
+import MapSvg from '../components/Map.astro';
+import Rows from '../components/Rows.astro';
+import { places } from '../data/places';
+import { articles, articleUrl, pick, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+const all = await articles(lang);
+const voyages = all.filter((a) => a.data.section === 'voyages');
+const data = places.map((p) => ({ id: p.id, t: L(p.el, p.en), d: L(p.del, p.den), k: p.t, links: (p.old ?? []).map((id) => all.find((a) => a.data.oldIds.includes(id))!).map((a) => ({ t: a.data.title, u: articleUrl(a) })) }));
+const groups = { minoan: L('Μινωικά κέντρα της Κρήτης', 'Minoan centres in Crete'), abroad: L('Επαφές εκτός Κρήτης', 'Contacts beyond Crete'), club: L('Δράσεις του σωματείου', 'Where the association has been') };
+const color = { minoan: 'var(--ox)', abroad: 'var(--sea)', club: 'var(--saffron)' } as Record<string, string>;
+---
+<Layout lang={lang} path="xartis" title={L('Χάρτης του μινωικού κόσμου', 'Map of the Minoan world')}>
+  <div class="pagehead"><div class="wrap"><h1>{L('Χάρτης του μινωικού κόσμου', 'Map of the Minoan world')}</h1><p class="lead">{L('Τα ανάκτορα, οι επαφές πέρα από τη θάλασσα και οι τόποι όπου βρεθήκαμε ως σωματείο.', 'The palaces, the contacts across the sea, and the places we have visited as an association.')}</p></div></div>
+  <section class="section" id="mapview"><div class="wrap">
+    <div class="chips"><button type="button" data-view="med" aria-pressed="true">{L('Ανατολική Μεσόγειος', 'Eastern Mediterranean')}</button><button type="button" data-view="crete" aria-pressed="false">{L('Κρήτη', 'Crete')}</button></div>
+    <div class="split">
+      <MapSvg lang={lang} />
+      <aside class="panel" aria-live="polite"><h3></h3><p class="soft kind"></p><p class="d"></p><ul></ul></aside>
+    </div>
+    <p style="margin-top:1rem">{Object.entries(groups).map(([k, t]) => <span style="margin-right:1.5rem;white-space:nowrap"><i class="key" style={`background:${color[k]};border-color:${k === 'club' ? 'var(--ox)' : 'transparent'}`} />{t}</span>)}</p>
+    <p class="soft">{L('Οι διακεκομμένες γραμμές δείχνουν επαφές που μαρτυρούν τα ευρήματα, όχι ακριβείς πλόες.', 'Dashed lines show contacts attested by finds, not exact sailing routes.')}</p>
+  </div></section>
+  <section class="section" style="background:#fff"><div class="wrap"><h2 style="margin-bottom:1.5rem">{L('Ταξίδια και τουρισμός', 'Voyages and tourism')}</h2><Rows items={voyages} /></div></section>
+  <script type="application/json" id="pl" set:html={JSON.stringify({ data, groups })} />
+</Layout>
+<script>
+  const { data, groups } = JSON.parse(document.getElementById('pl')!.textContent!);
+  const root = document.getElementById('mapview')!, svg = root.querySelector<SVGSVGElement>('.map')!, panel = root.querySelector('.panel')!;
+  const full = [0, 0, 1200, 900], crete = svg.dataset.crete!.split(' ').map(Number);
+  let v = [...full], raf = 0;
+  const set = (n: number[]) => {
+    const w = Math.min(1200, Math.max(110, n[2])), h = w * 0.75;
+    v = [Math.min(1200 - w, Math.max(0, n[0])), Math.min(900 - h, Math.max(0, n[1])), w, h];
+    svg.setAttribute('viewBox', v.map((x) => x.toFixed(2)).join(' '));
+    // Markers keep the same size on screen at every zoom level.
+    svg.style.setProperty('--k', String((w / svg.clientWidth) * 0.95));
+    svg.classList.toggle('far', w > 620);
+    svg.classList.toggle('small', svg.clientWidth < 520 && w > 190);
+  };
+  const go = (to: number[]) => {
+    cancelAnimationFrame(raf);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return set(to);
+    const from = [...v], t0 = performance.now();
+    const f = (t: number) => { const p = Math.min(1, (t - t0) / 600), e = 1 - (1 - p) ** 3; set(from.map((x, i) => x + (to[i] - x) * e)); if (p < 1) raf = requestAnimationFrame(f); };
+    raf = requestAnimationFrame(f);
+  };
+  const zoom = (k: number, cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2) => [cx - (cx - v[0]) * k, cy - (cy - v[1]) * k, v[2] * k, v[3] * k];
+  const mark = (s: string) => root.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === s)));
+  const pick = (id: string) => {
+    const p = data.find((x: any) => x.id === id);
+    svg.querySelectorAll<SVGGElement>('.pin').forEach((g) => { const on = g.dataset.id === id; g.classList.toggle('on', on); });
+    panel.querySelector('h3')!.textContent = p.t; panel.querySelector('.kind')!.textContent = groups[p.k]; panel.querySelector('.d')!.textContent = p.d;
+    panel.querySelector('ul')!.replaceChildren(...p.links.map((l: any) => { const li = document.createElement('li'), a = document.createElement('a'); a.href = l.u; a.textContent = l.t; li.append(a); return li; }));
+    panel.querySelector<HTMLElement>('ul')!.hidden = !p.links.length;
+  };
+  let moved = false;
+  root.addEventListener('click', (e) => {
+    const t = e.target as Element, view = t.closest<HTMLElement>('[data-view]'), z = t.closest<HTMLElement>('[data-z]'), pin = t.closest<SVGGElement>('.pin');
+    if (view) { mark(view.dataset.view!); go(view.dataset.view === 'crete' ? crete : full); }
+    if (z) { mark(''); go(zoom(z.dataset.z === 'in' ? 0.6 : 1 / 0.6)); }
+    if (pin && !moved) pick(pin.dataset.id!);
+  });
+  svg.addEventListener('keydown', (e) => { const pin = (e.target as Element).closest<SVGGElement>('.pin'); if (pin && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(pin.dataset.id!); } });
+  // Drag with a mouse. Touch keeps scrolling the page and uses the buttons to zoom.
+  svg.addEventListener('pointerdown', (e) => {
+    moved = false;
+    if (e.pointerType !== 'mouse' || e.button) return;
+    cancelAnimationFrame(raf);
+    const s = [e.clientX, e.clientY], o = [...v], k = v[2] / svg.clientWidth;
+    const mv = (m: PointerEvent) => { const dx = m.clientX - s[0], dy = m.clientY - s[1]; if (Math.hypot(dx, dy) > 4) moved = true; if (moved) { svg.classList.add('drag'); set([o[0] - dx * k, o[1] - dy * k, o[2], o[3]]); } };
+    const up = () => { removeEventListener('pointermove', mv); svg.classList.remove('drag'); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up, { once: true });
+  });
+  svg.addEventListener('dblclick', (e) => { const r = svg.getBoundingClientRect(); mark(''); go(zoom(0.5, v[0] + ((e.clientX - r.left) / r.width) * v[2], v[1] + ((e.clientY - r.top) / r.height) * v[3])); });
+  addEventListener('resize', () => set(v));
+  set(full); pick('knossos');
+</script>

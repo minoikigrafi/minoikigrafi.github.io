@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import seal from '../assets/seal.png';
+import { pick, url, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+// mi-no-i-ko po-ri-ti-so-mo qe ka-ra-pe, as on the association's original banner
+const words = ['𐀖𐀜𐀂𐀒', '𐀡𐀪𐀴𐀰𐀗', '𐀤', '𐀏𐀨𐀟'];
+// The angular Greek lettering of the original banner, redrawn as strokes.
+const title = 'M74 275L92 205L111 247L126 209L133 273M146 208V280M160 280L165 212L190 270L197 212M203 270H218L207 240L232 212L247 240L236 268H250M268 208L266 277M281 208L285 278M304 215L283 243L304 268M308 240L332 210L356 240L332 266ZM384 211L355 213L372 240L355 272L384 279M416 280L421 210H456V272M468 238L494 209L518 238L494 265ZM516 280L546 208L556 278M573 208V279M583 211H618M601 211L598 281M627 208L625 278M670 211L640 213L660 240L636 270L670 279M680 275L698 205L718 248L733 208L740 272M743 238L768 209L793 238L768 264ZM820 211L788 213L806 240L788 272L820 279M856 208L860 279M884 212L859 241L886 272M890 268L925 208L943 281M900 252H936M950 208L949 270M988 281L983 211L1015 213M1021 277L1028 210L1058 232L1025 250M1052 268L1088 208L1106 281M1062 252H1099M1140 206L1138 281M1110 243L1140 218L1170 243L1139 266ZM1212 215L1182 240L1212 268M1182 240H1210M1250 211L1218 213L1236 240L1216 272L1250 279';
+const imgs = Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/header/*.jpg', { eager: true })).map((m) => m.default);
+---
+<header class="mast">
+  <a class="wrap" href={url(lang)} aria-label={L('Μινωικός Πολιτισμός και Γραφές, αρχική σελίδα', 'Minoan Civilization and Scripts, home page')}>
+    <Image src={seal} alt="" width={138} height={138} loading="eager" />
+    <span class="names" aria-hidden="true">
+      <span class="signs">{words.map((w) => <span>{w}</span>)}</span>
+      <svg viewBox="66 198 1192 90"><path d={title} /></svg>
+      <span class="latin">Minoan Civilization and Scripts</span>
+    </span>
+    <Image src={seal} alt="" width={138} height={138} loading="eager" class="second" />
+  </a>
+</header>
+<section class="slides" aria-label={L('Πινακίδες και επιγραφές', 'Tablets and inscriptions')}>
+  {imgs.map((src, i) => <Image src={src} alt="" width={1000} height={260} loading={i ? 'lazy' : 'eager'} class:list={i ? '' : 'on'} />)}
+  <button type="button" data-play={L('Συνέχεια', 'Play')} data-pause={L('Παύση', 'Pause')}>{L('Παύση', 'Pause')}</button>
+</section>
+<script>
+  const box = document.querySelector(".slides")!;
+  const pics = [...box.querySelectorAll("img")], b = box.querySelector("button")!;
+  // Remember the picture and the pause choice while the visitor moves between pages.
+  const get = (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+  const set = (k: string, v: string) => { try { sessionStorage.setItem(k, v); } catch {} };
+  let i = 0, timer = 0;
+  const show = (n: number) => { pics[i].classList.remove("on"); i = n % pics.length; pics[i].classList.add("on"); set("slide", String(i)); };
+  const run = (on: boolean) => { clearInterval(timer); timer = on ? window.setInterval(() => { if (!document.hidden) show(i + 1); }, 5000) : 0; b.textContent = (on ? b.dataset.pause : b.dataset.play)!; };
+  b.onclick = () => { run(!timer); set("slides-paused", timer ? "0" : "1"); };
+  show(Number(get("slide")) || 0);
+  const choice = get("slides-paused");
+  run(choice ? choice === "0" : !matchMedia("(prefers-reduced-motion: reduce)").matches);
+</script>

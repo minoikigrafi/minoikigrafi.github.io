@@ -1,0 +1,49 @@
+---
+import Layout from '../components/Layout.astro';
+import DiscSvg from '../components/Disc.astro';
+import Rows from '../components/Rows.astro';
+import { count, glyph, names } from '../data/disc';
+import { articles, pick, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const L = pick(lang);
+const items = (await articles(lang)).filter((a) => a.data.script === 'phaistos');
+const data = names.map(([el, en], i) => ({ n: i + 1, g: glyph(i + 1), t: L(el, en), a: count('A', i + 1), b: count('B', i + 1) }));
+---
+<Layout lang={lang} path="diskos" title={L('Ο Δίσκος της Φαιστού', 'The Phaistos Disc')}>
+  <div class="pagehead"><div class="wrap"><h1>{L('Ο Δίσκος της Φαιστού', 'The Phaistos Disc')}</h1><p class="lead">{L('Πάτησε ένα σημείο πάνω στον δίσκο ή στον κατάλογο για να δεις όλες τις εμφανίσεις του.', 'Press a sign on the disc or in the list to see everywhere it appears.')}</p></div></div>
+  <section class="section" id="disc" data-side={L('Όψη', 'Side')}><div class="wrap split">
+    <div>
+      <div class="chips"><button type="button" data-s="A" aria-pressed="true">{L('Όψη Α', 'Side A')}</button><button type="button" data-s="B" aria-pressed="false">{L('Όψη Β', 'Side B')}</button></div>
+      <div data-face="A"><DiscSvg side="A" label={L('Σχέδιο της όψης Α του δίσκου', 'Drawing of side A of the disc')} /></div>
+      <div data-face="B" hidden><DiscSvg side="B" label={L('Σχέδιο της όψης Β του δίσκου', 'Drawing of side B of the disc')} /></div>
+      <p class="soft" style="margin-top:1rem">{L('Σχηματική απόδοση με ψηφιακούς χαρακτήρες, όχι φωτογραφία. Η σειρά ακολουθεί την ανάγνωση από την περιφέρεια προς το κέντρο. Ο κύκλος χωρίς σχέδιο δείχνει ένα κατεστραμμένο σημείο.', 'A schematic drawing with digital characters, not a photograph. The order follows the reading from the rim to the centre. The blank circle marks a damaged sign.')}</p>
+    </div>
+    <aside class="panel" aria-live="polite"><div class="signs big"></div><h3></h3><p class="soft no"></p><p class="n"></p><p class="soft">{L('Τα ονόματα είναι συμβατικά και περιγράφουν την εικόνα, όχι τη σημασία.', 'The names are conventional. They describe the picture, not its meaning.')}</p></aside>
+  </div>
+  <div class="wrap" style="margin-top:2.5rem"><h2 style="margin-bottom:1.2rem">{L('Τα 45 σημεία', 'The 45 signs')}</h2>
+    <div class="legend">{data.map((d) => <button type="button" data-n={d.n} aria-pressed="false" aria-label={`${d.n}. ${d.t}`}><span class="signs">{d.g}</span><small>{d.a + d.b}×</small></button>)}</div>
+  </div></section>
+  <section class="section" style="background:#fff"><div class="wrap"><h2 style="margin-bottom:.8rem">{L('Οι προτάσεις του σωματείου', 'The association’s proposals')}</h2>
+    <p class="lead" style="margin-bottom:1.5rem">{L('Ο δίσκος δεν έχει γενικά αποδεκτή ανάγνωση. Εδώ θα βρεις τη δική μας έρευνα.', 'The disc has no generally accepted reading. Here you will find our own research.')}</p><Rows items={items} /></div></section>
+  <script type="application/json" id="pd" set:html={JSON.stringify(data)} />
+</Layout>
+<script>
+  const data = JSON.parse(document.getElementById('pd')!.textContent!), root = document.getElementById('disc')!, panel = root.querySelector('.panel')!;
+  const pick = (n: number) => {
+    const d = data[n - 1];
+    root.querySelectorAll<SVGGElement>('.g').forEach((g) => g.classList.toggle('on', g.dataset.n === String(n)));
+    root.querySelectorAll<HTMLElement>('.legend button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.n === String(n))));
+    panel.querySelector('.big')!.textContent = d.g; panel.querySelector('h3')!.textContent = d.t; panel.querySelector('.no')!.textContent = `Nº ${n}`;
+    panel.querySelector('.n')!.textContent = `${root.dataset.side} A: ${d.a}×, ${root.dataset.side} B: ${d.b}×`;
+  };
+  const face = (s: string) => {
+    root.querySelectorAll<HTMLElement>('[data-face]').forEach((f) => (f.hidden = f.dataset.face !== s));
+    root.querySelectorAll<HTMLElement>('[data-s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
+  };
+  root.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest<HTMLElement>('[data-n],[data-s]');
+    if (t?.dataset.s) face(t.dataset.s);
+    if (t?.dataset.n) { const n = +t.dataset.n, d = data[n - 1]; pick(n); const open = root.querySelector<HTMLElement>('[data-face]:not([hidden])')!.dataset.face; if (open === 'A' && !d.a) face('B'); if (open === 'B' && !d.b) face('A'); }
+  });
+  pick(2);
+</script>
