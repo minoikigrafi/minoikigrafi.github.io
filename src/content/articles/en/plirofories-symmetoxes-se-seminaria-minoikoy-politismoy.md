@@ -9,4 +9,4 @@ oldAliases: ["plirofories-symmetoxes-se-seminaria-minoikoy-politismoy"]
 ---
 Anyone interested in seminars on Minoan civilisation, scripts and technology can get in touch at this e-mail address:
 
-minoikibgrafi@gmail.com
+minoikigrafi2@gmail.com

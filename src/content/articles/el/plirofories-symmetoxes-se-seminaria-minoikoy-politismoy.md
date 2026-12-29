@@ -9,4 +9,4 @@ oldAliases: ["plirofories-symmetoxes-se-seminaria-minoikoy-politismoy"]
 ---
 Όσοι ενδιαφέρονται για σεμινάρια μινωικού πολιτισμού, γραφών και τεχνολογίας μπορούν να επικοινωνήσουν στο παρακάτω e-mail :
 
-minoikibgrafi@gmail.com
+minoikigrafi2@gmail.com

@@ -22,7 +22,7 @@ Coffee and more will be offered. Participants will leave their pieces to be fire
 
 If you are interested, please register by Thursday evening at the latest, writing your name and telephone number, at the association's e-mail address:
 
-minoikibgrafi@gmail.com
+minoikigrafi2@gmail.com
 
 As the space holds about 25 people, please register promptly.
 

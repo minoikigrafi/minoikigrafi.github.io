@@ -26,9 +26,9 @@ Coffee, biscuits and so on will be offered during the breaks.
 
 To take part, please contact the association by e-mail:
 
-minoikibgrafi@gmail.com
+minoikigrafi2@gmail.com
 
-Places are limited, so please register in good time, sending your full name, telephone numbers and occupation to minoikibgrafi@gmail.com
+Places are limited, so please register in good time, sending your full name, telephone numbers and occupation to minoikigrafi2@gmail.com
 
 The seminar will be repeated in late November and early December.
 

@@ -23,7 +23,7 @@ b) 18:00–20:30
 
 Register by Wednesday 30 September 2015 at the association's e-mail address:
 
-minoikibgrafi@gmail.com
+minoikigrafi2@gmail.com
 
 (Please also send your telephone number, including a landline if you have one.)
 

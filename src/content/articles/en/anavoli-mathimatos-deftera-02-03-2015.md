@@ -18,7 +18,7 @@ Classes will be held in the classrooms of the 3rd General Lyceum of Heraklion, 1
 
 To take part, please contact the association by e-mail:
 
-minoikibgrafi@gmail.com
+minoikigrafi2@gmail.com
 
 Included: a book and a CD-ROM with the program.
 

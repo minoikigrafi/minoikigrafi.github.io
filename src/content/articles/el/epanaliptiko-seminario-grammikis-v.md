@@ -24,7 +24,7 @@ oldAliases: ["epanaliptiko-seminario-grammikis-v"]
 Δηλώσεις συμμετοχής μέχρι την τετάρτη 30/09/2015
 
 Στην ηλεκτρονική διεύθυνση του Συλλόγου :  
-minoikibgrafi@gmail.com
+minoikigrafi2@gmail.com
 
 (παρακαλούμε στέλνεται και το τηλ/ και αν υπάρχει σταθερό).
 

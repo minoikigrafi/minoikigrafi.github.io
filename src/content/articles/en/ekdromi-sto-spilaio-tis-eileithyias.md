@@ -22,12 +22,12 @@ The sea there is shallow, 1.5 metres. Those who wish can bring a swimsuit and ma
 
 At about 2 pm we will return to the Equestrian Club for a Minoan meal: kykeon (for vegetarians) or kykeon with pork (for everyone else), with wine, zea bread and more.
 
-If you are interested, please register, with the number of people who may accompany you, by the evening of Thursday 1 October 2015 at the association's e-mail address, minoikibgrafi@gmail.com, so that the meals can be prepared.
+If you are interested, please register, with the number of people who may accompany you, by the evening of Thursday 1 October 2015 at the association's e-mail address, minoikigrafi2@gmail.com, so that the meals can be prepared.
 
 A reminder that the deadline to join the class for former students, to be held at the 3rd Lyceum on Saturday 3 October, is Wednesday 30 September.
 
 Based on the registrations so far (20 people), the morning group, 11:00–13:30, is preferred.
 
-You were told about this in an earlier announcement. Anyone else interested should write to minoikibgrafi@gmail.com
+You were told about this in an earlier announcement. Anyone else interested should write to minoikigrafi2@gmail.com
 
 The provisional Board

@@ -3,8 +3,9 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Lang = 'el' | 'en';
 export type Article = CollectionEntry<'articles'>;
 
-export const EMAIL = 'minoikibgrafi@gmail.com';
-export const FACEBOOK = 'https://www.facebook.com/groups/769210543160117/';
+export const EMAIL = 'minoikigrafi2@gmail.com';
+export const FACEBOOK = 'https://www.facebook.com/groups/2076254366239377';
+export const YOUTUBE = 'https://www.youtube.com/@MinoikosPolitismosKaiGrafes';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const asset = (p: string) => `${base}/${p}`;

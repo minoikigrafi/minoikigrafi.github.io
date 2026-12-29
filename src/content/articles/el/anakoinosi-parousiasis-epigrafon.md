@@ -16,4 +16,4 @@ oldAliases: ["anakoinosi-parousiasis-epigrafon"]
 
 Όσοι επιθυμείτε να συμμετάσχετε πρέπει να δηλωθεί στο mail του συλλόγου
 
-minoikibgrafi@gmail.com ώστε να προγραμματιστούν και ο αριθμός των καφέδων στο διάλλειμα
+minoikigrafi2@gmail.com ώστε να προγραμματιστούν και ο αριθμός των καφέδων στο διάλλειμα

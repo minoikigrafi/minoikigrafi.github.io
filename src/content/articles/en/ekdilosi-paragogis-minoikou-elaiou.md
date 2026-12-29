@@ -19,7 +19,7 @@ As the association's president, Minas Tsikritsis, said during the event, this pr
 
 "We make the Minoan oils with various herbs. They are considered gourmet abroad and sell at very high prices.
 
-The association's goal is to spread the first writing of Europe," he added. Anyone interested can register for the next seminar, in March, at minoikibgrafi@gmail.com
+The association's goal is to spread the first writing of Europe," he added. Anyone interested can register for the next seminar, in March, at minoikigrafi2@gmail.com
 
 The association's secretary, Nikos Manioudakis, stressed that the process is not difficult, but it refers to a tradition, and the association's members are trying to revive it using their imagination and the finds that have been discovered.
 

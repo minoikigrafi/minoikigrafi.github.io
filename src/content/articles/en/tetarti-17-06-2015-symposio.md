@@ -14,4 +14,4 @@ A talk by Professor St. Papamarinopoulos on
 
 The symposium will take place at the taverna "Pasiphae" (on the upper side of Knossos, opposite the Villa Ariadne) at 8:30 pm.
 
-A Minoan meal will be served. If you are interested, please register, with the number of friends who may accompany you, at the association's e-mail address, minoikibgrafi@gmail.com, so that we can plan the number of meals.
+A Minoan meal will be served. If you are interested, please register, with the number of friends who may accompany you, at the association's e-mail address, minoikigrafi2@gmail.com, so that we can plan the number of meals.

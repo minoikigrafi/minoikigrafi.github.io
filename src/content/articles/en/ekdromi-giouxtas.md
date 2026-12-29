@@ -12,6 +12,6 @@ On Sunday 7 June 2015 at 11:30 am we will meet at the warehouses of the Archanes
 
 We will then go together to Anemospilia for an archaeoastronomical tour, and afterwards to the Archanes Museum. At about 2 pm we will be at the hospitable Tzivaeri for a symposium on "The sacred Mount Juktas on the Ring of Minos", with a screening of a video on the subject (created by A. Manios and M. Tsikritsis).
 
-If you are interested, please register, with the number of friends who may accompany you, at the association's e-mail address, minoikibgrafi@gmail.com, so that we can plan the number of meals.
+If you are interested, please register, with the number of friends who may accompany you, at the association's e-mail address, minoikigrafi2@gmail.com, so that we can plan the number of meals.
 
 If you do not have a car but would like to come, please let us know by e-mail.

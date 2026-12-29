@@ -5,7 +5,7 @@ import '@fontsource/noto-sans-linear-a/400.css';
 import '@fontsource/noto-sans-cypro-minoan/400.css';
 import '../styles/global.css';
 import Banner from './Banner.astro';
-import { EMAIL, FACEBOOK, asset, nav, pick, url, type Lang } from '../lib/site';
+import { EMAIL, FACEBOOK, YOUTUBE, asset, nav, pick, url, type Lang } from '../lib/site';
 interface Props { lang: Lang; path: string; title?: string; description?: string; index?: boolean; home?: boolean }
 const { lang, path, title, description, index = false, home = false } = Astro.props;
 const L = pick(lang);
@@ -49,7 +49,7 @@ const other = lang === 'en' ? 'el' : 'en';
     <footer class="foot">
       <div class="wrap">
         <div><h2>{name}</h2><p>{L('Μη κερδοσκοπικό σωματείο, Ηράκλειο Κρήτης. Έτος ίδρυσης 2015.', 'Non-profit association, Heraklion, Crete. Founded in 2015.')}</p></div>
-        <div><h2>{L('Επικοινωνία', 'Contact')}</h2><ul><li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li><li><a href={FACEBOOK}>{L('Η ομάδα μας στο Facebook', 'Our Facebook group')}</a></li></ul></div>
+        <div><h2>{L('Επικοινωνία', 'Contact')}</h2><ul><li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li><li><a href={FACEBOOK}>{L('Η ομάδα μας στο Facebook', 'Our Facebook group')}</a></li><li><a href={YOUTUBE}>{L('Το κανάλι μας στο YouTube', 'Our YouTube channel')}</a></li></ul></div>
         <div><h2>{L('Διασυνδέσεις', 'Links')}</h2><ul>
           <li><a href="https://heraklionmuseum.gr/">{L('Αρχαιολογικό Μουσείο Ηρακλείου', 'Heraklion Archaeological Museum')}</a></li>
           <li><a href="https://www.nhmc.uoc.gr/">{L('Μουσείο Φυσικής Ιστορίας Κρήτης', 'Natural History Museum of Crete')}</a></li>

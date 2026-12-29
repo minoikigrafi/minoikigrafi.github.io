@@ -14,4 +14,4 @@ We think this subject will especially interest producers who would like to make 
 
 The first hour, 6 to 7, will also include some exercises to help us remember the rules of writing.
 
-If you wish to take part, please register at the association's e-mail address, minoikibgrafi@gmail.com, so that we can plan the number of coffees for the break.
+If you wish to take part, please register at the association's e-mail address, minoikigrafi2@gmail.com, so that we can plan the number of coffees for the break.

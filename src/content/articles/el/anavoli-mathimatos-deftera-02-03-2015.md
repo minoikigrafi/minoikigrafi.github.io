@@ -26,7 +26,7 @@ oldAliases: ["anavoli-mathimatos-deftera-02-03-2015"]
 
 Παρακαλούνται οι ενδιαφερόμενοι να επικοινωνήσουν για την συμμετοχή τους, στο ηλεκτρονικό ταχυδρομείο του συλλόγου :
 
-minoikibgrafi@gmail.com
+minoikigrafi2@gmail.com
 
 Περιλαμβάνεται : βιβλίο και cd rom με το πρόγραμμα.
 

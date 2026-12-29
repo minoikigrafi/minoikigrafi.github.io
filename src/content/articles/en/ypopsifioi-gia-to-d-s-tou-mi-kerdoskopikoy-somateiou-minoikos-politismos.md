@@ -28,4 +28,4 @@ oldAliases: ["ypopsifioi-gia-to-d-s-tou-mi-kerdoskopikoy-somateiou-minoikos-poli
 - Giorgos Logiadis, hotelier
 - Despoina Fotaki, English teacher and tour guide
 
-\* In accordance with the association's statutes, the above candidacies for the elections of 7 February at 12 noon, in the Androgeo hall of the Municipality of Heraklion, were submitted electronically by the members concerned to the association's e-mail address, minoikibgrafi@gmail.com
+\* In accordance with the association's statutes, the above candidacies for the elections of 7 February at 12 noon, in the Androgeo hall of the Municipality of Heraklion, were submitted electronically by the members concerned to the association's e-mail address, minoikigrafi2@gmail.com

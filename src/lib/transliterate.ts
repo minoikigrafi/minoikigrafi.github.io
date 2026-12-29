@@ -17,12 +17,13 @@ const strip = (s: string) => s.toLowerCase().normalize('NFD').replace(/ϊ|ι\u03
 function sounds(word: string): string {
   let w = word;
   if (/[α-ωΙΥ]/.test(w)) {
+    // Ancient values: η and ει are written with the e signs, not with i as they sound today.
     const pairs: [RegExp, string][] = [
-      [/ου/g, 'u'], [/αι/g, 'e'], [/(ει|οι|υι)/g, 'i'], [/αυ/g, 'aw'], [/ευ/g, 'ew'], [/ηυ/g, 'iw'],
+      [/ου/g, 'u'], [/αι/g, 'e'], [/ει(?=[aeiouαεηιουωΙΥ])/g, 'ej'], [/ει/g, 'e'], [/(οι|υι)/g, 'i'], [/αυ/g, 'aw'], [/[εη]υ/g, 'ew'],
       [/μπ/g, 'p'], [/^ντ/g, 'd'], [/ντ/g, 't'], [/γκ|γγ/g, 'k'], [/γχ/g, 'k'], [/τσ|τζ/g, 'z'],
       [/ξ/g, 'ks'], [/ψ/g, 'ps'], [/[θτ]/g, 't'], [/[φπ]/g, 'p'], [/[χκγ]/g, 'k'], [/β/g, 'w'], [/δ/g, 'd'],
       [/ζ/g, 'z'], [/[λρ]/g, 'r'], [/μ/g, 'm'], [/ν/g, 'n'], [/σ/g, 's'],
-      [/α/g, 'a'], [/ε/g, 'e'], [/[ηιυΙΥ]/g, 'i'], [/[οω]/g, 'o'],
+      [/α/g, 'a'], [/[εη]/g, 'e'], [/[ιυΙΥ]/g, 'i'], [/[οω]/g, 'o'],
     ];
     for (const [a, b] of pairs) w = w.replace(a, b);
   } else {

@@ -16,7 +16,7 @@ We will write Linear B on clay tablets and make labels and discs using sealstone
 
 You will be given clay and will be able to make at least 10 tablets and decorative pieces with seal impressions. They will then be dried and fired, ready to collect in 6 days.
 
-Please register by Saturday evening at the association's e-mail address, minoikibgrafi@gmail.com. There are still 8–9 places for former students.
+Please register by Saturday evening at the association's e-mail address, minoikigrafi2@gmail.com. There are still 8–9 places for former students.
 
 As space is limited, places are given in order of registration.
 

@@ -22,9 +22,9 @@ Each participant receives a folder with a book, stationery, a CD-ROM with the pr
 
 To take part, please contact the association by e-mail:
 
-minoikibgrafi@gmail.com
+minoikigrafi2@gmail.com
 
-Places are limited, so please register in good time, sending your full name, telephone numbers and occupation to minoikibgrafi@gmail.com
+Places are limited, so please register in good time, sending your full name, telephone numbers and occupation to minoikigrafi2@gmail.com
 
 The seminar will be repeated in spring 2016.
 
